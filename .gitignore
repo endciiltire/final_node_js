@@ -1,14 +1,6 @@
-node_modules
-.env
+
 .DS_Store
 coverage/
 npm-debug.log*
 node_modules/
 .env
-echo "# final_node_js" >> README.md
-git init
-git add README.md
-git commit -m "first commit"
-git branch -M main
-git remote add origin https://github.com/endciiltire/final_node_js.git
-git push -u origin main
