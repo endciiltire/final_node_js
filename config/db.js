@@ -5,34 +5,30 @@ let localDB;
 let onlineDB;
 
 export const connectDB = async () => {
-  // Check environment variables
-  if (!process.env.MONGODB_URI) {
-    throw new Error('MONGODB_URI is missing');
-  }
-
-  if (!process.env.MONGO_URI_PRO) {
-    throw new Error('MONGO_URI_PRO is missing');
-  }
-
   try {
-    // Local MongoDB connection
-    localDB = await mongoose
-      .createConnection(process.env.MONGODB_URI)
-      .asPromise();
+    if (process.env.NODE_ENV === 'production') {
+      // Render: Connect to MongoDB Atlas only
+      if (!process.env.MONGO_URI_PRO) {
+        throw new Error('MONGO_URI_PRO is missing');
+      }
 
-    console.log(
-      `Local MongoDB connected: ${localDB.host}`
-    );
+      onlineDB = await mongoose
+        .createConnection(process.env.MONGO_URI_PRO)
+        .asPromise();
 
-    // Online MongoDB Atlas connection
-    onlineDB = await mongoose
-      .createConnection(process.env.MONGO_URI_PRO)
-      .asPromise();
+      console.log(`MongoDB Atlas connected: ${onlineDB.host}`);
+    } else {
+      // Local development: Connect to local MongoDB
+      if (!process.env.MONGODB_URI) {
+        throw new Error('MONGODB_URI is missing');
+      }
 
-    console.log(
-      `Online MongoDB connected: ${onlineDB.host}`
-    );
+      localDB = await mongoose
+        .createConnection(process.env.MONGODB_URI)
+        .asPromise();
 
+      console.log(`Local MongoDB connected: ${localDB.host}`);
+    }
   } catch (error) {
     console.error('Database connection failed:', error.message);
     throw error;
